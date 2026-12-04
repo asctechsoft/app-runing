@@ -71,6 +71,8 @@ dependencies:
       url: https://github.com/asctechsoft/asc_common.git
       ref: 96a4c3b573fa16e8c4bb3bb28a004b66881ed7d0
   video_player: ^2.14.1
+  file_picker: ^13.4.1 # chọn tệp GPX/TCX để nhập (docs/dev-package-gpx-import.md)
+  xml: ">=6.0.0 <8.0.0" # đọc GPX/TCX và test/core/strings_xml_test.dart; cùng khoảng với asc_common
 
 dev_dependencies:
   flutter_test:
@@ -84,7 +86,6 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   sqflite_common_ffi: ^2.4.0+3
   flutter_launcher_icons: ^0.14.4
-  xml: ">=6.0.0 <8.0.0" # test/core/strings_xml_test.dart đọc strings.xml; cùng khoảng với asc_common
   fake_cloud_firestore: ^4.4.0
 
 # Icon launcher: nguồn ở tool/icons (nền navy phủ vuông theo Design System, KHÔNG bo góc trong ảnh; góc do hệ điều hành bo).

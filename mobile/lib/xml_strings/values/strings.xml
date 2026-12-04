@@ -350,6 +350,7 @@
     <string name="activity_source_gps">GPS</string>
     <string name="activity_source_steps">Steps (estimated)</string>
     <string name="activity_source_manual">Entered manually</string>
+    <string name="activity_source_imported">Imported from a GPX or TCX file</string>
     <string name="activity_share_sent">Image sent to the app you chose.</string>
     <string name="activity_share_failed">Couldn't create the image. Your settings are kept.</string>
     <string name="activity_share_try_again">Try again</string>
@@ -1545,6 +1546,16 @@
     <string name="history_day_activity_one">%1$s, %2$s activity</string>
     <string name="history_day_activity_other">%1$s, %2$s activities</string>
     <string name="history_empty_message">Record a walk or run to see it on your timeline.</string>
+    <string name="history_import">Import GPX or TCX file</string>
+    <string name="history_import_pick_title">Choose a GPX or TCX file</string>
+    <string name="history_import_done">Activity imported. It stays private to you.</string>
+    <string name="history_import_duplicate">You already have an activity that starts at the same time.</string>
+    <string name="history_import_failed">Couldn't import this file. Please try again.</string>
+    <string name="history_import_error_not_xml">This file isn't a valid GPX or TCX file.</string>
+    <string name="history_import_error_unsupported">Only GPX and TCX files can be imported.</string>
+    <string name="history_import_error_no_points">No usable GPS points with a time were found in this file.</string>
+    <string name="history_import_error_short">This track is too short to save as an activity.</string>
+    <string name="history_import_error_large">This file is too large to import.</string>
     <string name="history_empty_secondary">Daily steps are available on Home</string>
     <string name="history_empty_title">Your first run starts here</string>
     <string name="history_error_message">Reading activities saved on this device failed. Your data has not been changed.</string>

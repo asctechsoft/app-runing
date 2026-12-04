@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../controller/activity/activity_actions.dart';
 import '../../controller/history/activity_feed_controller.dart';
 import '../../controller/providers.dart';
 import '../../models/data_models/activity.dart';
@@ -185,7 +186,12 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       SliverToBoxAdapter(
         child: Padding(
           padding: const EdgeInsets.only(top: 16, bottom: 8),
-          child: Text('history_title'.tr, style: StrideText.title),
+          child: Row(
+            children: [
+              Expanded(child: Text('history_title'.tr, style: StrideText.title)),
+              IconButton(tooltip: 'history_import'.tr, onPressed: () => importTrackFile(context, ref), icon: const Icon(Icons.file_upload_outlined)),
+            ],
+          ),
         ),
       ),
     ];

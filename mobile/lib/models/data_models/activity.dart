@@ -10,7 +10,8 @@ enum Feeling { easy, steady, hard }
 
 enum Privacy { onlyMe, followers, public }
 
-enum DistanceSource { gps, steps, manual }
+/// `imported`: tính từ điểm GPS trong tệp GPX/TCX do người dùng nhập — không xác minh được là GPS thật nên không tính cho chuỗi/nhóm/thử thách.
+enum DistanceSource { gps, steps, manual, imported }
 
 enum SyncState { local, pending, synced, error }
 

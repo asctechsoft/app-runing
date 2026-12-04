@@ -1,14 +1,18 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../models/data_models/activity.dart';
 import '../../presentation/common_components/widgets.dart';
 import '../../services/application/activity_export.dart';
 import '../../utils/activity_format.dart';
+import '../../utils/calc/track_import.dart';
+import '../../utils/clock.dart';
 import '../../utils/l10n.dart';
 import '../providers.dart';
 
@@ -72,3 +76,65 @@ Future<void> _share(BuildContext context, Uint8List bytes, String name, String m
     }
   }
 }
+
+/// Nhập hoạt động từ tệp GPX/TCX do người dùng chọn. Lưu riêng tư (onlyMe), tính lại quãng đường/thời gian từ chính các điểm trong tệp.
+/// Trả số hoạt động đã nhập (0 nếu hủy hoặc lỗi — đã báo cho người dùng).
+Future<int> importTrackFile(BuildContext context, WidgetRef ref) async {
+  final PlatformFile? file;
+  try {
+    file = await FilePicker.pickFile(dialogTitle: 'history_import_pick_title'.tr);
+  } catch (_) {
+    if (context.mounted) showStrideSnack(context, 'history_import_failed'.tr, isError: true);
+    return 0;
+  }
+  if (file == null) return 0;
+  if ((file.lengthSync() ?? await file.length() ?? 0) > maxImportFileBytes) {
+    if (context.mounted) showStrideSnack(context, 'history_import_error_large'.tr, isError: true);
+    return 0;
+  }
+  try {
+    final text = utf8.decode(await file.readAsBytes(), allowMalformed: true);
+    final track = parseTrackFile(text);
+    final owner = ref.read(ownerProvider).ownerId;
+    final repo = ref.read(activityRepositoryProvider);
+    final started = track.segments.first.first.t;
+    if (await repo.hasActivityStartedAt(owner, started)) {
+      if (context.mounted) showStrideSnack(context, 'history_import_duplicate'.tr);
+      return 0;
+    }
+    final settings = await ref.read(settingsRepositoryProvider).load(owner);
+    const uuid = Uuid();
+    final built = buildImportedActivity(
+      track: track,
+      ownerId: owner,
+      activityId: uuid.v4(),
+      newSegmentId: uuid.v4,
+      tzId: currentTzId(),
+      tzOffsetMin: currentTzOffsetMin(),
+      nowMs: ref.read(clockProvider).nowMs(),
+      fallbackTitle: file.name.replaceFirst(RegExp(r'\.[^.]+$'), ''),
+      weightKg: settings.weightKg,
+    );
+    await repo.importActivity(built.activity, built.segments, built.points);
+    if (context.mounted) showStrideSnack(context, 'history_import_done'.tr);
+    return 1;
+  } on TrackImportException catch (e) {
+    if (context.mounted) showStrideSnack(context, importErrorKey(e.code).tr, isError: true);
+    return 0;
+  } catch (_) {
+    if (context.mounted) showStrideSnack(context, 'history_import_failed'.tr, isError: true);
+    return 0;
+  }
+}
+
+/// Tệp lớn hơn mức này không đọc (tránh đầy bộ nhớ).
+const maxImportFileBytes = 20 * 1024 * 1024;
+
+/// Khóa chuỗi cho từng lỗi nhập (để test kiểm tra đủ khóa).
+String importErrorKey(TrackImportError e) => switch (e) {
+  TrackImportError.notXml => 'history_import_error_not_xml',
+  TrackImportError.unsupported => 'history_import_error_unsupported',
+  TrackImportError.noPoints => 'history_import_error_no_points',
+  TrackImportError.tooShort => 'history_import_error_short',
+  TrackImportError.tooLarge => 'history_import_error_large',
+};

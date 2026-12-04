@@ -350,6 +350,7 @@
     <string name="activity_source_gps">GPS</string>
     <string name="activity_source_steps">Số bước (ước tính)</string>
     <string name="activity_source_manual">Nhập thủ công</string>
+    <string name="activity_source_imported">Nhập từ tệp GPX hoặc TCX</string>
     <string name="activity_share_sent">Đã gửi ảnh tới ứng dụng bạn chọn.</string>
     <string name="activity_share_failed">Không tạo được ảnh. Cài đặt của bạn vẫn được giữ.</string>
     <string name="activity_share_try_again">Thử lại</string>
@@ -1545,6 +1546,16 @@
     <string name="history_day_activity_one">%1$s, %2$s hoạt động</string>
     <string name="history_day_activity_other">%1$s, %2$s hoạt động</string>
     <string name="history_empty_message">Ghi lại một buổi đi bộ hoặc chạy để xem trên dòng thời gian.</string>
+    <string name="history_import">Nhập tệp GPX hoặc TCX</string>
+    <string name="history_import_pick_title">Chọn tệp GPX hoặc TCX</string>
+    <string name="history_import_done">Đã nhập hoạt động. Hoạt động này chỉ mình bạn xem được.</string>
+    <string name="history_import_duplicate">Bạn đã có hoạt động bắt đầu cùng thời điểm này.</string>
+    <string name="history_import_failed">Không nhập được tệp này. Vui lòng thử lại.</string>
+    <string name="history_import_error_not_xml">Tệp này không phải GPX hoặc TCX hợp lệ.</string>
+    <string name="history_import_error_unsupported">Chỉ nhập được tệp GPX và TCX.</string>
+    <string name="history_import_error_no_points">Không tìm thấy điểm GPS có giờ trong tệp này.</string>
+    <string name="history_import_error_short">Quãng này quá ngắn để lưu thành hoạt động.</string>
+    <string name="history_import_error_large">Tệp quá lớn để nhập.</string>
     <string name="history_empty_secondary">Bước chân hằng ngày có ở Trang chủ</string>
     <string name="history_empty_title">Buổi chạy đầu tiên của bạn bắt đầu từ đây</string>
     <string name="history_error_message">Không đọc được hoạt động đã lưu trên thiết bị này. Dữ liệu của bạn không bị thay đổi.</string>

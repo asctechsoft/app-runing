@@ -194,7 +194,7 @@ class _Overview extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final a = data.activity;
     final f = ref.watch(formatProvider);
-    final estimatedDistance = a.distanceSource != DistanceSource.gps;
+    final estimatedDistance = a.distanceSource == DistanceSource.steps || a.distanceSource == DistanceSource.manual;
     final elapsed = a.elapsedMs > 0 ? a.elapsedMs : (a.endedAt == null ? null : a.endedAt! - a.startedAt);
     final paceValue = f.paceValue(a.avgPaceSecPerKm ?? avgPaceSecPerKm(movingMs: a.movingMs, distanceM: a.distanceM));
     return Column(
@@ -314,6 +314,7 @@ class _Overview extends ConsumerWidget {
                 DistanceSource.gps => 'activity_source_gps'.tr,
                 DistanceSource.steps => 'activity_source_steps'.tr,
                 DistanceSource.manual => 'activity_source_manual'.tr,
+                DistanceSource.imported => 'activity_source_imported'.tr,
               },
               showChevron: false,
             ),

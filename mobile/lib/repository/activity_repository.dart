@@ -240,6 +240,39 @@ class ActivityRepository {
     return saved;
   }
 
+  /// Đã có hoạt động chưa xóa của owner bắt đầu cùng thời điểm (chống nhập trùng cùng một tệp).
+  Future<bool> hasActivityStartedAt(String ownerId, int startedAt) async {
+    final r = await _db.db.query(
+      'activities',
+      columns: ['id'],
+      where: "owner_id = ? AND started_at = ? AND status = 'saved' AND deleted_at IS NULL",
+      whereArgs: [ownerId, startedAt],
+      limit: 1,
+    );
+    return r.isNotEmpty;
+  }
+
+  /// Nhập hoạt động từ tệp: activity (đã saved) + segment + điểm + outbox trong một transaction.
+  /// Lỗi giữa chừng thì không để lại bản ghi dở.
+  Future<Activity> importActivity(Activity a, List<TrackSegment> segments, List<TrackPoint> points) async {
+    final saved = await _db.db.transaction((txn) async {
+      final next = a.copyWith(status: ActivityStatus.saved, syncState: SyncState.pending, revision: a.revision + 1);
+      await txn.insert('activities', next.toRow());
+      for (final s in segments) {
+        await txn.insert('track_segments', s.toRow());
+      }
+      final b = txn.batch();
+      for (final p in points) {
+        b.insert('track_points', p.toRow(), conflictAlgorithm: ConflictAlgorithm.ignore);
+      }
+      await b.commit(noResult: true);
+      await _enqueue(txn, next.ownerId, 'activity', next.id, SyncOpType.upsert, next.toJson(), revision: next.revision);
+      return next;
+    });
+    _changes.add(saved.ownerId);
+    return saved;
+  }
+
   /// Discard: xóa bản nháp chưa lưu (khác Delete hoạt động đã lưu).
   Future<void> discardDraft(String activityId) async {
     final a = await byIdAnyOwner(activityId);
